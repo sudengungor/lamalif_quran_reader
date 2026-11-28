@@ -150,7 +150,7 @@ class _BookmarksSheet extends StatelessWidget {
                     );
                   },
                   icon: const Icon(Icons.bookmark_add_outlined),
-                  label: const Text('Bulunduğum yeri kaydet'),
+                  label: const Text('Bulunduğum sayfayı kaydet'),
                 ),
                 const SizedBox(height: 12),
                 if (provider.bookmarks.isEmpty)
