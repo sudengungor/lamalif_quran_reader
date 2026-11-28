@@ -62,8 +62,14 @@ class _BookReadBodyState extends State<BookReadBody> {
                     pageNumber: index + 1 + provider.selectedBook.firstPage,
                   );
                 },
-                itemBuilder: (context, index) =>
-                    RisaleTextParser(text: snapshot.data![index]),
+                itemBuilder: (context, index) {
+                  final isBookmarked = provider.bookmarkedItemIndex == index;
+                
+                  return _BookTextItem(
+                    text: snapshot.data![index],
+                    isBookmarked: isBookmarked,
+                  );
+                },
               );
             } else if (snapshot.hasError) {
               return Center(child: Text(snapshot.error.toString()));
@@ -73,6 +79,59 @@ class _BookReadBodyState extends State<BookReadBody> {
           },
         );
       },
+    );
+  }
+}
+
+class _BookTextItem extends StatelessWidget {
+  const _BookTextItem({
+    required this.text,
+    required this.isBookmarked,
+  });
+
+  final String text;
+  final bool isBookmarked;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(right: isBookmarked ? 36 : 0),
+          child: RisaleTextParser(text: text),
+        ),
+
+        if (isBookmarked)
+          Positioned(
+            top: 16,
+            right: -18,
+            child: Container(
+              width: 46,
+              height: 74,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.horizontal(
+                  left: Radius.circular(18),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.16),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.bookmark_rounded,
+                  color: Color(0xFFC93A35),
+                  size: 34,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
