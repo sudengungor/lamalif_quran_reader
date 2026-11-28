@@ -104,17 +104,6 @@ class BookReadAppBar extends StatelessWidget implements PreferredSizeWidget {
                 );
               },
             ),
-          
-                if (!context.mounted) return;
-          
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Kaldığın yer kaydedildi.'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-              },
-            ),
             const BookSettingsActionIcon(),
           ],
         );
