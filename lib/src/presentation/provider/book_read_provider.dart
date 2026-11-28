@@ -8,6 +8,7 @@ import 'package:quran_reader/src/l10n/generated/quran_reader_localizations.dart'
 import 'package:quran_reader/src/presentation/widgets/reading_settings/color/color_option.dart';
 import 'package:quran_reader/src/presentation/widgets/reading_settings/color/reading_theme_manager.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+import 'package:quran_reader/src/domain/model/reading_bookmark.dart';
 
 class BookReadProvider extends ChangeNotifier {
   BookReadProvider({
@@ -31,7 +32,7 @@ class BookReadProvider extends ChangeNotifier {
   int? bookFileLength;
   int? bookPageLength;
   int currentPage = 0;
-  int? bookmarkedItemIndex;
+  List<ReadingBookmark> bookmarks = [];
   Future<List<String>>? bookDataFuture;
 
   List<int> itemPageNumbers = [];
@@ -118,7 +119,7 @@ class BookReadProvider extends ChangeNotifier {
         lastPage: _bookPreferences.getLastPage(),
         firstPage: 0,
       );
-      bookmarkedItemIndex = _bookPreferences.getBookmarkItemIndex();
+      bookmarks = _bookPreferences.getBookmarks();
       itemScrollController = ItemScrollController();
       itemPositionsListener = ItemPositionsListener.create();
 
@@ -262,12 +263,70 @@ class BookReadProvider extends ChangeNotifier {
     await setSavePage(currentPage.toDouble());
   }
 
-  Future<void> saveBookmark() async {
-    await saveCurrentReadingPosition();
+  Future<bool> addBookmark() async {
+    final position = _primaryVisiblePosition(
+      itemPositionsListener?.itemPositions.value ?? [],
+    );
   
-    bookmarkedItemIndex = currentPage;
+    if (position == null) return false;
   
-    await _bookPreferences.setBookmarkItemIndex(bookmarkedItemIndex!);
+    final itemIndex = position.index;
+    final alignment = position.itemLeadingEdge;
+  
+    final alreadySaved = bookmarks.any(
+      (bookmark) =>
+          bookmark.itemIndex == itemIndex &&
+          (bookmark.alignment - alignment).abs() < 0.02,
+    );
+  
+    if (alreadySaved) return false;
+  
+    currentPage = itemIndex;
+  
+    // Uygulama tekrar açılırsa son okuma konumu da bu konum olur.
+    await setSavePage(itemIndex.toDouble());
+    await saveAlignment(alignment);
+  
+    final physicalPage =
+        itemPageNumbers.isNotEmpty && itemIndex < itemPageNumbers.length
+        ? itemPageNumbers[itemIndex]
+        : itemIndex + selectedBook.firstPage;
+  
+    final bookmark = ReadingBookmark(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      itemIndex: itemIndex,
+      alignment: alignment,
+      physicalPage: physicalPage,
+      createdAt: DateTime.now(),
+    );
+  
+    bookmarks = [...bookmarks, bookmark];
+  
+    await _bookPreferences.saveBookmarks(bookmarks);
+    _safeNotifyListeners();
+  
+    return true;
+  }
+  
+  Future<void> removeBookmark(String bookmarkId) async {
+    bookmarks = bookmarks
+        .where((bookmark) => bookmark.id != bookmarkId)
+        .toList();
+  
+    await _bookPreferences.saveBookmarks(bookmarks);
+    _safeNotifyListeners();
+  }
+  
+  Future<void> goToBookmark(ReadingBookmark bookmark) async {
+    currentPage = bookmark.itemIndex;
+  
+    await setSavePage(bookmark.itemIndex.toDouble());
+    await saveAlignment(bookmark.alignment);
+  
+    itemScrollController?.jumpTo(
+      index: bookmark.itemIndex,
+      alignment: bookmark.alignment,
+    );
   
     _safeNotifyListeners();
   }
