@@ -63,7 +63,9 @@ class _BookReadBodyState extends State<BookReadBody> {
                   );
                 },
                 itemBuilder: (context, index) {
-                  final isBookmarked = provider.bookmarkedItemIndex == index;
+                  final isBookmarked = provider.bookmarks.any(
+                    (bookmark) => bookmark.itemIndex == index,
+                  );
                 
                   return _BookTextItem(
                     text: snapshot.data![index],
