@@ -88,7 +88,25 @@ class BookReadAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
           actionsIconTheme: IconThemeData(color: iconColor),
           iconTheme: IconThemeData(color: iconColor),
-          actions: const [BookSettingsActionIcon()],
+          actions: [
+            IconButton(
+              tooltip: 'Kaldığım yeri kaydet',
+              icon: const Icon(Icons.bookmark_add_outlined),
+              onPressed: () async {
+                await provider.saveCurrentReadingPosition();
+          
+                if (!context.mounted) return;
+          
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Kaldığın yer kaydedildi.'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              },
+            ),
+            const BookSettingsActionIcon(),
+          ],
         );
       },
     );
