@@ -31,6 +31,7 @@ class BookReadProvider extends ChangeNotifier {
   int? bookFileLength;
   int? bookPageLength;
   int currentPage = 0;
+  int? bookmarkedItemIndex;
   Future<List<String>>? bookDataFuture;
 
   List<int> itemPageNumbers = [];
@@ -117,6 +118,7 @@ class BookReadProvider extends ChangeNotifier {
         lastPage: _bookPreferences.getLastPage(),
         firstPage: 0,
       );
+      bookmarkedItemIndex = _bookPreferences.getBookmarkItemIndex();
       itemScrollController = ItemScrollController();
       itemPositionsListener = ItemPositionsListener.create();
 
@@ -260,6 +262,16 @@ class BookReadProvider extends ChangeNotifier {
     await setSavePage(currentPage.toDouble());
   }
 
+  Future<void> saveBookmark() async {
+    await saveCurrentReadingPosition();
+  
+    bookmarkedItemIndex = currentPage;
+  
+    await _bookPreferences.setBookmarkItemIndex(bookmarkedItemIndex!);
+  
+    _safeNotifyListeners();
+  }
+  
   Future<void> saveAlignment(double value) async {
     await _bookPreferences.setAlignment(value);
   }
