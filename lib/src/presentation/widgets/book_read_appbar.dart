@@ -91,9 +91,13 @@ class BookReadAppBar extends StatelessWidget implements PreferredSizeWidget {
           actions: [
             IconButton(
               tooltip: 'Kaldığım yeri kaydet',
-              icon: const Icon(Icons.bookmark_add_outlined),
+              icon: Icon(
+                provider.bookmarkedItemIndex == provider.currentPage
+                    ? Icons.bookmark_added_rounded
+                    : Icons.bookmark_add_outlined,
+              ),
               onPressed: () async {
-                await provider.saveCurrentReadingPosition();
+                await provider.saveBookmark();
           
                 if (!context.mounted) return;
           
