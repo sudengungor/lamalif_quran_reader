@@ -11,6 +11,7 @@ class BookReadPreferences {
   final String _alignmentKey = 'quran_alignment';
   final String _lastPageKey = 'quran_last_page';
   final String _fontScaleKey = 'quran_font_scale';
+  final String _bookmarkItemIndexKey = 'quran_bookmark_item_index';
   final String _lineSpacingKey = 'quran_line_spacing';
   final String _textAlignmentKey = 'quran_text_alignment';
   final String _textColorKey = 'quran_text_color';
@@ -36,6 +37,14 @@ class BookReadPreferences {
   }
 
   double getFontScale() => _prefs.getDouble(_fontScaleKey) ?? 1.55;
+
+  Future<void> setBookmarkItemIndex(int value) async {
+    await _prefs.setInt(_bookmarkItemIndexKey, value);
+  }
+
+  int? getBookmarkItemIndex() {
+    return _prefs.getInt(_bookmarkItemIndexKey);
+  }
 
   Future<void> setLineSpacing(double value) async {
     await _prefs.setDouble(_lineSpacingKey, value);
