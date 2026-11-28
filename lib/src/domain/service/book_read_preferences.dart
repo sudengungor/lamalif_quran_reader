@@ -1,7 +1,7 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:quran_reader/src/presentation/widgets/reading_settings/color/reading_theme_manager.dart';
-import 'dart:convert';
 import 'package:quran_reader/src/domain/model/reading_bookmark.dart';
 
 class BookReadPreferences {
@@ -56,13 +56,10 @@ class BookReadPreferences {
       final decodedBookmarks = jsonDecode(rawBookmarks) as List<dynamic>;
   
       return decodedBookmarks
-          .whereType<Map>()
-          .map(
-            (bookmark) => ReadingBookmark.fromJson(
-              Map<String, dynamic>.from(bookmark),
-            ),
-          )
-          .toList();
+        .whereType<Map<String, dynamic>>()
+        .map(ReadingBookmark.fromJson)
+        .toList();
+      
     } catch (_) {
       return [];
     }
