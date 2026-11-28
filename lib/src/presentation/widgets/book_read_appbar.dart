@@ -90,14 +90,20 @@ class BookReadAppBar extends StatelessWidget implements PreferredSizeWidget {
           iconTheme: IconThemeData(color: iconColor),
           actions: [
             IconButton(
-              tooltip: 'Kaldığım yeri kaydet',
+              tooltip: 'Kayıtlı yerler',
               icon: Icon(
-                provider.bookmarkedItemIndex == provider.currentPage
-                    ? Icons.bookmark_added_rounded
-                    : Icons.bookmark_add_outlined,
+                provider.bookmarks.isEmpty
+                    ? Icons.bookmarks_outlined
+                    : Icons.bookmarks_rounded,
               ),
-              onPressed: () async {
-                await provider.saveBookmark();
+              onPressed: () {
+                showModalBottomSheet<void>(
+                  context: context,
+                  showDragHandle: true,
+                  builder: (_) => const _BookmarksSheet(),
+                );
+              },
+            ),
           
                 if (!context.mounted) return;
           
@@ -118,4 +124,90 @@ class BookReadAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+}
+
+class _BookmarksSheet extends StatelessWidget {
+  const _BookmarksSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Consumer<BookReadProvider>(
+        builder: (context, provider, child) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Kayıtlı Yerler',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () async {
+                    final didAddBookmark = await provider.addBookmark();
+
+                    if (!context.mounted) return;
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          didAddBookmark
+                              ? 'Bu konum kaydedildi.'
+                              : 'Bu konum zaten kayıtlı.',
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  label: const Text('Bulunduğum yeri kaydet'),
+                ),
+                const SizedBox(height: 12),
+                if (provider.bookmarks.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Text('Henüz kayıtlı bir yer yok.'),
+                  )
+                else
+                  Flexible(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: provider.bookmarks.length,
+                      itemBuilder: (context, index) {
+                        final bookmark =
+                            provider.bookmarks.reversed.toList()[index];
+
+                        return ListTile(
+                          leading: const Icon(
+                            Icons.bookmark_rounded,
+                            color: Color(0xFFC93A35),
+                          ),
+                          title: Text('Sayfa ${bookmark.physicalPage}'),
+                          subtitle: const Text('Kaydedilen konuma dön'),
+                          onTap: () async {
+                            await provider.goToBookmark(bookmark);
+
+                            if (context.mounted) {
+                              Navigator.of(context).pop();
+                            }
+                          },
+                          trailing: IconButton(
+                            tooltip: 'Sil',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () {
+                              provider.removeBookmark(bookmark.id);
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
