@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:quran_reader/src/presentation/widgets/reading_settings/color/reading_theme_manager.dart';
+import 'dart:convert';
+import 'package:quran_reader/src/domain/model/reading_bookmark.dart';
 
 class BookReadPreferences {
   BookReadPreferences(this._prefs);
@@ -11,7 +12,7 @@ class BookReadPreferences {
   final String _alignmentKey = 'quran_alignment';
   final String _lastPageKey = 'quran_last_page';
   final String _fontScaleKey = 'quran_font_scale';
-  final String _bookmarkItemIndexKey = 'quran_bookmark_item_index';
+  final String _bookmarksKey = 'quran_reading_bookmarks';
   final String _lineSpacingKey = 'quran_line_spacing';
   final String _textAlignmentKey = 'quran_text_alignment';
   final String _textColorKey = 'quran_text_color';
@@ -38,12 +39,33 @@ class BookReadPreferences {
 
   double getFontScale() => _prefs.getDouble(_fontScaleKey) ?? 1.55;
 
-  Future<void> setBookmarkItemIndex(int value) async {
-    await _prefs.setInt(_bookmarkItemIndexKey, value);
+  Future<void> saveBookmarks(List<ReadingBookmark> bookmarks) async {
+    final encodedBookmarks = jsonEncode(
+      bookmarks.map((bookmark) => bookmark.toJson()).toList(),
+    );
+  
+    await _prefs.setString(_bookmarksKey, encodedBookmarks);
   }
 
-  int? getBookmarkItemIndex() {
-    return _prefs.getInt(_bookmarkItemIndexKey);
+  List<ReadingBookmark> getBookmarks() {
+    final rawBookmarks = _prefs.getString(_bookmarksKey);
+  
+    if (rawBookmarks == null) return [];
+  
+    try {
+      final decodedBookmarks = jsonDecode(rawBookmarks) as List<dynamic>;
+  
+      return decodedBookmarks
+          .whereType<Map>()
+          .map(
+            (bookmark) => ReadingBookmark.fromJson(
+              Map<String, dynamic>.from(bookmark),
+            ),
+          )
+          .toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<void> setLineSpacing(double value) async {
