@@ -135,7 +135,7 @@ class _BookmarksSheet extends StatelessWidget {
                 const SizedBox(height: 16),
                 FilledButton.icon(
                    style: FilledButton.styleFrom(
-                   backgroundColor: const Color(0xFFC93A35),
+                   backgroundColor: const Color(0xFFCC5E7A),
                    foregroundColor: Colors.white,
                   ),
                   onPressed: () async {
